@@ -1,0 +1,397 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.tracker{padding:1rem 0.75rem;max-width:720px;margin:0 auto;font-family:var(--font-sans);color:var(--color-text-primary)}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:8px}
+.header-title{font-size:19px;font-weight:500}
+.day-badge{font-size:12px;font-weight:500;background:#E6F1FB;color:#0C447C;padding:4px 10px;border-radius:20px}
+.subtitle{font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:1rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:500}
+.sc-blue{color:#185FA5}.sc-green{color:#3B6D11}.sc-red{color:#A32D2D}.sc-amber{color:#854F0B}
+.progress-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:1rem}
+.pb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pb-top-left{font-size:13px;font-weight:500}
+.pb-top-right{font-size:13px;color:var(--color-text-secondary)}
+.pb-track{height:10px;background:var(--color-background-tertiary);border-radius:20px;overflow:hidden;margin-bottom:8px}
+.pb-fill{height:100%;border-radius:20px;background:#639922;transition:width 0.4s ease}
+.daily-breakdown{display:flex;gap:12px;flex-wrap:wrap}
+.db-item{font-size:12px;display:flex;align-items:center;gap:5px}
+.db-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.db-dot.high{background:#BA7517}.db-dot.med{background:#378ADD}.db-dot.easy{background:#888780}
+.motivation{font-size:13px;font-weight:500;margin-top:8px;padding:8px 10px;border-radius:var(--border-radius-md)}
+.motive-start{background:#EAF3DE;color:#27500A}
+.motive-mid{background:#FAEEDA;color:#633806}
+.motive-full{background:#EAF3DE;color:#27500A}
+.motive-going{background:#E6F1FB;color:#0C447C}
+.btn-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+button{font-family:var(--font-sans);font-size:13px;font-weight:500;cursor:pointer;border-radius:var(--border-radius-md);padding:8px 14px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);transition:all 0.15s;line-height:1}
+button:hover{background:var(--color-background-secondary)}
+button:active{transform:scale(0.98)}
+.btn-night{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-night:hover{background:#0C447C;color:#fff}
+.btn-reset{color:#A32D2D;border-color:rgba(163,45,45,0.4)}
+.btn-reset:hover{background:#FCEBEB}
+.btn-expand{font-size:12px;padding:5px 10px;color:var(--color-text-secondary);border-color:var(--color-border-tertiary)}
+.tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);transition:all 0.15s;display:flex;align-items:center;gap:6px}
+.tab.active{background:#185FA5;color:#fff;border-color:#185FA5}
+.tab-count{font-size:11px;background:rgba(255,255,255,0.25);border-radius:10px;padding:1px 6px;font-weight:400}
+.tab.active .tab-count{background:rgba(255,255,255,0.3)}
+.tab:not(.active) .tab-count{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.subject-panel{display:none}
+.subject-panel.active{display:block}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.section-label{font-size:11px;font-weight:500;letter-spacing:0.06em;color:var(--color-text-tertiary);text-transform:uppercase}
+.section-count{font-size:11px;color:var(--color-text-tertiary)}
+.chapter-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--border-radius-md);margin-bottom:4px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;transition:all 0.15s;user-select:none}
+.chapter-item:hover{background:var(--color-background-secondary);border-color:var(--color-border-secondary)}
+.chapter-item.tier-high{background:#FAEEDA;border-color:#FAC775}
+.chapter-item.tier-high:hover{background:#FAC775;border-color:#EF9F27}
+.chapter-item.is-done{background:#EAF3DE;border-color:#C0DD97}
+.chapter-item.is-done:hover{background:#C0DD97;border-color:#97C459}
+.chapter-item input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:#639922;cursor:pointer;pointer-events:none}
+.chapter-name{font-size:14px;line-height:1.4;flex:1;color:var(--color-text-primary)}
+.chapter-item.is-done .chapter-name{color:var(--color-text-secondary);text-decoration:line-through}
+.badge{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:500;flex-shrink:0;white-space:nowrap}
+.badge-high{background:#FAC775;color:#633806}
+.badge-med{background:#B5D4F4;color:#0C447C}
+.badge-easy{background:#D3D1C7;color:#444441}
+.chapter-item.is-done .badge-high,.chapter-item.is-done .badge-med,.chapter-item.is-done .badge-easy{background:#C0DD97;color:#27500A}
+.overall-bar-wrap{margin-bottom:1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.overall-bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.overall-track{height:8px;background:var(--color-background-tertiary);border-radius:20px;overflow:hidden}
+.overall-fill{height:100%;border-radius:20px;background:#185FA5;transition:width 0.4s ease}
+.subject-mini-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.mini-bar-item{font-size:12px}
+.mini-bar-label{display:flex;justify-content:space-between;color:var(--color-text-secondary);margin-bottom:3px}
+.mini-track{height:5px;background:var(--color-background-tertiary);border-radius:10px;overflow:hidden}
+.mini-fill-bio{height:100%;border-radius:10px;background:#639922;transition:width 0.4s}
+.mini-fill-chem{height:100%;border-radius:10px;background:#185FA5;transition:width 0.4s}
+.mini-fill-phy{height:100%;border-radius:10px;background:#854F0B;transition:width 0.4s}
+.overlay-wrap{display:none;min-height:300px;background:rgba(0,0,0,0.45);border-radius:var(--border-radius-lg);align-items:center;justify-content:center;padding:1rem;margin-top:1rem}
+.overlay-wrap.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;max-width:340px;width:100%;border:0.5px solid var(--color-border-secondary)}
+.modal-icon{font-size:28px;margin-bottom:10px;line-height:1}
+.modal h2{font-size:16px;font-weight:500;margin-bottom:6px}
+.modal-chapter{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px}
+.modal p{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1rem}
+.modal-close{width:100%;padding:10px;background:#185FA5;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-sans)}
+.modal-close:hover{background:#0C447C}
+.night-list{font-size:13px;color:var(--color-text-secondary);margin:8px 0 1rem;padding-left:1.2rem;line-height:1.8}
+.night-list li::marker{color:#185FA5}
+.empty-night{font-size:13px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;margin-bottom:1rem;text-align:center}
+.streak-bar{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.streak-day{width:28px;height:28px;border-radius:var(--border-radius-md);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:500;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);background:var(--color-background-secondary)}
+.streak-day.done{background:#EAF3DE;border-color:#C0DD97;color:#27500A}
+.streak-day.today{border:1.5px solid #185FA5;color:#185FA5;font-weight:500;background:var(--color-background-primary)}
+.streak-label{font-size:11px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+</style>
+
+<div class="tracker">
+  <h2 class="sr-only">KCET 10-Day Study Tracker — track daily chapter completion across Biology, Chemistry and Physics</h2>
+
+  <div class="header">
+    <div class="header-title">KCET 10-Day Study Tracker</div>
+    <div class="day-badge" id="day-badge">Day 1 of 10</div>
+  </div>
+  <div class="subtitle">Complete 6 chapters/day — 3 high-priority, 2 medium, 1 easy</div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-val sc-blue" id="s-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-val sc-green" id="s-done">0</div></div>
+    <div class="stat-card"><div class="stat-label">Remaining</div><div class="stat-val sc-red" id="s-rem">0</div></div>
+    <div class="stat-card"><div class="stat-label">Today / 6</div><div class="stat-val sc-amber" id="s-today">0</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="pb-top">
+      <span class="pb-top-left">Today's goal</span>
+      <span class="pb-top-right" id="pb-label">0 / 6</span>
+    </div>
+    <div class="pb-track"><div class="pb-fill" id="pb-fill" style="width:0%"></div></div>
+    <div class="daily-breakdown">
+      <div class="db-item"><div class="db-dot high"></div><span id="db-high">0/3 high</span></div>
+      <div class="db-item"><div class="db-dot med"></div><span id="db-med">0/2 medium</span></div>
+      <div class="db-item"><div class="db-dot easy"></div><span id="db-easy">0/1 easy</span></div>
+    </div>
+    <div class="motivation" id="motivation-msg"></div>
+  </div>
+
+  <div class="overall-bar-wrap">
+    <div class="overall-bar-label"><span>Overall course progress</span><span id="overall-pct">0%</span></div>
+    <div class="overall-track"><div class="overall-fill" id="overall-fill" style="width:0%"></div></div>
+    <div class="subject-mini-bars">
+      <div class="mini-bar-item"><div class="mini-bar-label"><span>Biology</span><span id="bio-pct">0%</span></div><div class="mini-track"><div class="mini-fill-bio" id="bio-fill" style="width:0%"></div></div></div>
+      <div class="mini-bar-item"><div class="mini-bar-label"><span>Chemistry</span><span id="chem-pct">0%</span></div><div class="mini-track"><div class="mini-fill-chem" id="chem-fill" style="width:0%"></div></div></div>
+      <div class="mini-bar-item"><div class="mini-bar-label"><span>Physics</span><span id="phy-pct">0%</span></div><div class="mini-track"><div class="mini-fill-phy" id="phy-fill" style="width:0%"></div></div></div>
+    </div>
+  </div>
+
+  <div class="streak-label">10-day streak</div>
+  <div class="streak-bar" id="streak-bar"></div>
+
+  <div class="btn-row">
+    <button class="btn-night" onclick="showNight()">&#127769; Night Revision</button>
+    <button class="btn-reset" onclick="doReset()">&#8635; Reset Progress</button>
+    <button class="btn-expand" onclick="expandAll()">Expand All</button>
+    <button class="btn-expand" onclick="collapseAll()">Collapse All</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-subj="Biology" onclick="switchTab('Biology',this)">Biology <span class="tab-count" id="tc-Biology">0</span></div>
+    <div class="tab" data-subj="Chemistry" onclick="switchTab('Chemistry',this)">Chemistry <span class="tab-count" id="tc-Chemistry">0</span></div>
+    <div class="tab" data-subj="Physics" onclick="switchTab('Physics',this)">Physics <span class="tab-count" id="tc-Physics">0</span></div>
+  </div>
+
+  <div id="panel-Biology" class="subject-panel active"></div>
+  <div id="panel-Chemistry" class="subject-panel"></div>
+  <div id="panel-Physics" class="subject-panel"></div>
+
+  <div class="overlay-wrap" id="mcq-overlay">
+    <div class="modal">
+      <div class="modal-icon">&#128293;</div>
+      <h2>Chapter checked!</h2>
+      <div class="modal-chapter" id="mcq-chap-name"></div>
+      <p>Now solve <strong>15 MCQs</strong> from this chapter to lock in the concepts. Practice makes perfect!</p>
+      <button class="modal-close" onclick="closeModal('mcq-overlay')">Got it — solving MCQs now!</button>
+    </div>
+  </div>
+
+  <div class="overlay-wrap" id="night-overlay">
+    <div class="modal">
+      <div class="modal-icon">&#127769;</div>
+      <h2>Night revision time!</h2>
+      <p>Solve PYQs from today's completed chapters:</p>
+      <div id="night-body"></div>
+      <button class="modal-close" onclick="closeModal('night-overlay')">Let's go — starting PYQ revision!</button>
+    </div>
+  </div>
+
+  <div class="overlay-wrap" id="congrats-overlay">
+    <div class="modal" style="text-align:center">
+      <div class="modal-icon">&#127881;</div>
+      <h2>Daily goal complete!</h2>
+      <p>You've finished all 6 chapters for today. Excellent work! Remember to do your night PYQ revision.</p>
+      <button class="modal-close" onclick="closeModal('congrats-overlay')">Awesome — keep it up!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const chapters={Biology:{highPriority:["Digestion and Absorption","Breathing and Exchange of Gases","Body Fluids and Circulation","Excretory Products and Elimination","Neural Control and Coordination","Chemical Coordination and Integration","Principles of Inheritance","Molecular Basis of Inheritance","Evolution","Ecosystem","Biodiversity and Conservation","Environmental Issues","Human Reproduction"],medium:["Cell: Structure and Function","Biomolecules","Cell Cycle and Cell Division","Reproduction in Organisms","Sexual Reproduction in Flowering Plants","Reproductive Health","The Living World","Biological Classification","Plant Kingdom","Animal Kingdom"],easy:["Morphology of Flowering Plants","Anatomy of Flowering Plants","Organisms and Populations"]},Chemistry:{highPriority:["Chemical Bonding","Coordination Compounds","p-Block Elements","d-Block Elements","General Organic Chemistry (GOC)","Hydrocarbons","Aldehydes Ketones and Carboxylic Acids","Amines"],medium:["Mole Concept","Atomic Structure","Thermodynamics","Equilibrium","Solutions","Electrochemistry","Chemical Kinetics"],easy:["Haloalkanes and Haloarenes","Alcohols Phenols and Ethers","Biomolecules","Polymers","Chemistry in Everyday Life"]},Physics:{highPriority:["Modern Physics","Current Electricity","Electrostatics","Ray Optics","Magnetism"],medium:["Work Energy and Power"],easy:["Units and Measurements","Motion in One Dimension","Laws of Motion"]}};
+
+let progress={};
+const START_KEY='kcet_start_date';
+const PROG_KEY='kcet_progress';
+const TODAY_KEY='kcet_today_'+new Date().toDateString();
+
+function load(){try{progress=JSON.parse(localStorage.getItem(PROG_KEY)||'{}');}catch(e){progress={};}
+if(!localStorage.getItem(START_KEY))localStorage.setItem(START_KEY,new Date().toDateString());}
+function save(){try{localStorage.setItem(PROG_KEY,JSON.stringify(progress));}catch(e){}}
+
+function getDay(){
+  try{
+    const s=new Date(localStorage.getItem(START_KEY));
+    const t=new Date();
+    const diff=Math.floor((t-s)/(1000*60*60*24))+1;
+    return Math.min(Math.max(diff,1),10);
+  }catch(e){return 1;}
+}
+
+function cid(s,t,n){return s+'::'+t+'::'+n}
+
+function buildStreakBar(){
+  const bar=document.getElementById('streak-bar');
+  const day=getDay();
+  let html='';
+  for(let d=1;d<=10;d++){
+    const isDone=progress['day_complete_'+d];
+    const isToday=d===day;
+    html+=`<div class="streak-day${isDone?' done':''}${isToday?' today':''}" title="Day ${d}">${d}</div>`;
+  }
+  bar.innerHTML=html;
+}
+
+function buildPanel(subj){
+  const panel=document.getElementById('panel-'+subj);
+  const tiers=[['highPriority','High Priority','badge-high','high','&#11088; High'],['medium','Medium','badge-med','med','Mid'],['easy','Easy','badge-easy','easy','Easy']];
+  let html='';
+  tiers.forEach(([key,label,bClass,tierClass,bLabel])=>{
+    const list=chapters[subj][key];
+    const doneCount=list.filter(n=>progress[cid(subj,key,n)]).length;
+    html+=`<div class="section-header"><span class="section-label">${label}</span><span class="section-count">${doneCount}/${list.length} done</span></div>`;
+    list.forEach(name=>{
+      const id=cid(subj,key,name);
+      const done=!!progress[id];
+      const tierCls=!done&&key==='highPriority'?' tier-high':'';
+      const doneCls=done?' is-done':'';
+      html+=`<div class="chapter-item${tierCls}${doneCls}" id="ci-${CSS.escape(id)}" onclick="toggle('${subj}','${key}','${name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">
+        <input type="checkbox" ${done?'checked':''} onclick="event.stopPropagation()">
+        <span class="chapter-name">${name}</span>
+        <span class="badge ${bClass}">${bLabel}</span>
+      </div>`;
+    });
+  });
+  panel.innerHTML=html;
+}
+
+function rebuildItem(subj,tier,name){
+  const id=cid(subj,tier,name);
+  const done=!!progress[id];
+  const el=document.getElementById('ci-'+CSS.escape(id));
+  if(!el)return;
+  el.className='chapter-item'+((!done&&tier==='highPriority')?' tier-high':'')+(done?' is-done':'');
+  el.querySelector('input').checked=done;
+  el.querySelector('.chapter-name').className='chapter-name';
+  if(done)el.querySelector('.chapter-name').classList.add('done-text');
+  const badge=el.querySelector('.badge');
+  badge.className='badge '+({'highPriority':'badge-high','medium':'badge-med','easy':'badge-easy'}[tier]);
+  if(done){badge.className='badge badge-high';badge.style.background='#C0DD97';badge.style.color='#27500A';}
+  else badge.removeAttribute('style');
+  updateSectionCounts(subj);
+}
+
+function updateSectionCounts(subj){
+  const panel=document.getElementById('panel-'+subj);
+  const headers=panel.querySelectorAll('.section-header');
+  const tiers=['highPriority','medium','easy'];
+  headers.forEach((h,i)=>{
+    const key=tiers[i];
+    const list=chapters[subj][key];
+    const dc=list.filter(n=>progress[cid(subj,key,n)]).length;
+    h.querySelector('.section-count').textContent=dc+'/'+list.length+' done';
+  });
+}
+
+let lastGoalShown=false;
+function toggle(subj,tier,name){
+  const id=cid(subj,tier,name);
+  const wasDone=!!progress[id];
+  if(!wasDone){
+    progress[id]=new Date().toISOString();
+    if(!Array.isArray(progress[TODAY_KEY]))progress[TODAY_KEY]=[];
+    if(!progress[TODAY_KEY].includes(id))progress[TODAY_KEY].push(id);
+    showMCQ(name);
+  }else{
+    delete progress[id];
+    if(Array.isArray(progress[TODAY_KEY]))progress[TODAY_KEY]=progress[TODAY_KEY].filter(x=>x!==id);
+  }
+  save();
+  rebuildItem(subj,tier,name);
+  updateStats();
+  const todayCount=getTodayCounts();
+  if(!wasDone&&todayCount.total===6&&!lastGoalShown){
+    lastGoalShown=true;
+    progress['day_complete_'+getDay()]=true;
+    save();
+    setTimeout(()=>{closeModal('mcq-overlay');document.getElementById('congrats-overlay').classList.add('open');},500);
+  }
+  updateTabCounts();
+  buildStreakBar();
+}
+
+function getTodayCounts(){
+  const ids=progress[TODAY_KEY]||[];
+  let high=0,med=0,easy=0;
+  ids.forEach(id=>{
+    const p=id.split('::');
+    if(p[1]==='highPriority')high++;
+    else if(p[1]==='medium')med++;
+    else easy++;
+  });
+  return{high,med,easy,total:ids.length};
+}
+
+function updateStats(){
+  let total=0,done=0;
+  const subTotals={Biology:[0,0],Chemistry:[0,0],Physics:[0,0]};
+  ['Biology','Chemistry','Physics'].forEach(s=>{
+    ['highPriority','medium','easy'].forEach(t=>{
+      chapters[s][t].forEach(n=>{total++;subTotals[s][0]++;if(progress[cid(s,t,n)]){done++;subTotals[s][1]++;}});
+    });
+  });
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-rem').textContent=total-done;
+  const tc=getTodayCounts();
+  document.getElementById('s-today').textContent=Math.min(tc.total,6);
+  const pct=Math.min(Math.round((tc.total/6)*100),100);
+  document.getElementById('pb-fill').style.width=pct+'%';
+  document.getElementById('pb-label').textContent=Math.min(tc.total,6)+' / 6';
+  document.getElementById('db-high').textContent=Math.min(tc.high,3)+'/3 high';
+  document.getElementById('db-med').textContent=Math.min(tc.med,2)+'/2 medium';
+  document.getElementById('db-easy').textContent=Math.min(tc.easy,1)+'/1 easy';
+  const overallPct=Math.round((done/total)*100);
+  document.getElementById('overall-fill').style.width=overallPct+'%';
+  document.getElementById('overall-pct').textContent=overallPct+'%';
+  ['Biology','Chemistry','Physics'].forEach((s,i)=>{
+    const p=subTotals[s][0]?Math.round((subTotals[s][1]/subTotals[s][0])*100):0;
+    const key={'Biology':'bio','Chemistry':'chem','Physics':'phy'}[s];
+    document.getElementById(key+'-fill').style.width=p+'%';
+    document.getElementById(key+'-pct').textContent=p+'%';
+  });
+  const msgs=[[0,1,'&#128170; Start now — pick your first chapter!'],[1,2,'&#128293; Nice start — keep the momentum!'],[2,3,'&#128170; Good progress — stay focused!'],[3,4,'&#128293; Halfway there — on fire!'],[4,5,'&#9989; Almost done — one more push!'],[5,5,'&#9989; One more chapter for the goal!'],[6,99,'&#127881; Daily goal complete — excellent work!']];
+  const n=Math.min(tc.total,6);
+  let msg='';
+  for(const[lo,hi,m]of msgs){if(n>=lo&&n<=hi){msg=m;break;}}
+  const el=document.getElementById('motivation-msg');
+  el.innerHTML=msg;
+  el.className='motivation '+(n===0?'motive-start':n>=6?'motive-full':n>=3?'motive-mid':'motive-going');
+  document.getElementById('day-badge').textContent='Day '+getDay()+' of 10';
+}
+
+function updateTabCounts(){
+  ['Biology','Chemistry','Physics'].forEach(s=>{
+    let d=0,tot=0;
+    ['highPriority','medium','easy'].forEach(t=>chapters[s][t].forEach(n=>{tot++;if(progress[cid(s,t,n)])d++;}));
+    document.getElementById('tc-'+s).textContent=d+'/'+tot;
+  });
+}
+
+function showMCQ(name){
+  document.getElementById('mcq-chap-name').textContent=name;
+  document.getElementById('mcq-overlay').classList.add('open');
+}
+function showNight(){
+  const ids=progress[TODAY_KEY]||[];
+  const el=document.getElementById('night-body');
+  if(ids.length===0){
+    el.innerHTML='<div class="empty-night">No chapters completed today yet. Get started!</div>';
+  }else{
+    const items=ids.map(id=>'<li>'+id.split('::')[2]+'</li>').join('');
+    el.innerHTML='<ul class="night-list">'+items+'</ul>';
+  }
+  document.getElementById('night-overlay').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function doReset(){
+  if(!confirm('Reset all progress? This cannot be undone.'))return;
+  progress={};
+  localStorage.removeItem(PROG_KEY);
+  localStorage.removeItem(START_KEY);
+  lastGoalShown=false;
+  ['Biology','Chemistry','Physics'].forEach(s=>buildPanel(s));
+  updateStats();updateTabCounts();buildStreakBar();
+}
+
+function switchTab(subj,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.subject-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+subj).classList.add('active');
+}
+
+function expandAll(){document.querySelectorAll('.chapter-item').forEach(el=>el.style.display='flex');}
+function collapseAll(){
+  document.querySelectorAll('.chapter-item.is-done').forEach(el=>el.style.display='none');
+}
+
+load();
+['Biology','Chemistry','Physics'].forEach(s=>buildPanel(s));
+updateStats();updateTabCounts();buildStreakBar();
+if(Array.isArray(progress[TODAY_KEY])&&progress[TODAY_KEY].length>=6)lastGoalShown=true;
+</script>
